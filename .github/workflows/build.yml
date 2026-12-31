@@ -5,12 +5,22 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: unzip -o projeto.zip
       - uses: actions/setup-java@v4
-        with: { distribution: temurin, java-version: '17' }
+        with: {distribution: temurin, java-version: 17}
       - uses: gradle/actions/setup-gradle@v4
-        with: { gradle-version: '8.7' }
+        with: {gradle-version: '8.7'}
+      - name: Nome do app
+        run: sed -i 's/android:label="[^"]*"/android:label="GILLA NEWS"/g' app/src/main/AndroidManifest.xml
+      - name: Colocar o three.js dentro do APK
+        run: |
+          cd app/src/main/assets
+          J=https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js
+          for u in https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js $J/loaders/GLTFLoader.js $J/utils/SkeletonUtils.js $J/objects/Reflector.js; do
+            curl -fsSLO "$u"
+            sed -i "s#src=\"$u\"#src=\"$(basename "$u")\"#" index.html
+            grep -qF "src=\"$(basename "$u")\"" index.html
+          done
       - run: gradle assembleDebug
+      - run: cp app/build/outputs/apk/debug/app-debug.apk "GILLA NEWS.apk"
       - uses: actions/upload-artifact@v4
-        with: { name: jogo-apk, path: app/build/outputs/apk/debug/app-debug.apk }
-        
+        with: {name: GILLA NEWS, path: GILLA NEWS.apk}
