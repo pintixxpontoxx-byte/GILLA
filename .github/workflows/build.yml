@@ -10,7 +10,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with: {gradle-version: '8.7'}
       - name: Nome do app
-        run: find . -name AndroidManifest.xml -path '*src/main*' -exec sed -i 's/android:label="[^"]*"/android:label="GILLA NEWS"/g' {} +
+        run: find . -name AndroidManifest.xml -path '*src/main*' -exec sed -i 's/android:label="[^"]*"/android:label="GILLA"/g' {} +
       - name: Gerar APK
         run: |
           gradle -p "$(dirname "$(find . -name 'settings.gradle*' | head -1)")" assembleDebug
